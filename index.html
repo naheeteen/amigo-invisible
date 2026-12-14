@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo invisible</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--tinta:#1d2540;--papel:#f4ebd9;--cinta:#c8372d;--osc:#a32a21;--suave:#e4d8bf}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--tinta);color:#2a2a33;font:18px/1.5 'DM Sans',system-ui,sans-serif}
+  header{background:var(--cinta);color:#fff;padding:16px;text-align:center;border-bottom:6px solid var(--osc)}
+  header h1{margin:0;font:800 clamp(1.6rem,5vw,2.4rem) 'Fraunces',Georgia,serif}
+  main{max-width:600px;margin:24px auto 90px;padding:0 14px}
+  .papel{background:var(--papel);border-radius:6px;padding:24px 20px;box-shadow:0 8px 0 rgba(0,0,0,.25);margin-bottom:18px}
+  h2{font:800 1.5rem 'Fraunces',Georgia,serif;margin:0 0 6px;color:var(--tinta)}
+  h3{margin:22px 0 4px;color:var(--tinta)}
+  .sub{margin:0 0 14px;color:#555}
+  label{display:block;font-weight:700;margin:14px 0 6px}
+  input,select{width:100%;padding:12px;border:2px solid var(--suave);border-radius:4px;font:inherit;background:#fffdf8}
+  input:focus,select:focus,button:focus-visible{outline:3px solid var(--cinta);outline-offset:1px}
+  .dos{display:flex;gap:10px}
+  button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:4px;padding:12px 18px;min-height:46px;background:var(--cinta);color:#fff;margin:16px 8px 0 0}
+  button:hover{background:var(--osc)}
+  button.sec{background:transparent;color:var(--tinta);border:2px solid var(--tinta)}
+  button.sec:hover{background:var(--suave)}
+  .msg{margin-top:14px;padding:10px 12px;border-radius:4px;background:#f9d9d5;color:#7a1d16;font-weight:500}
+  .msg.ok{background:#d6ecdc;color:#1b4d31}
+  .fila{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fffdf8;border:2px solid var(--suave);border-radius:4px;padding:10px 14px;margin-top:10px}
+  .fila button{margin:0;padding:8px 14px;min-height:40px}
+  .estado{font-size:.85rem;color:#777}
+  .pista{background:#fffdf8;border-left:6px solid var(--cinta);padding:12px 14px;margin:10px 0;border-radius:0 4px 4px 0}
+  .pista a,.fila a{word-break:break-all}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;color:var(--papel)}
+  .barra span{flex:1 1 100%;font-weight:700}
+  .barra button{margin:0;padding:8px 12px;min-height:40px;color:var(--papel);border-color:var(--papel)}
+  .barra button:hover{color:var(--tinta);background:var(--papel)}
+  #ayudaBtn{position:fixed;right:16px;bottom:16px;z-index:5;margin:0;border-radius:30px;padding:12px 20px;background:#f2b632;color:#2a2a33;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  #ayudaBtn:hover{background:#e0a21f}
+  #velo{position:fixed;inset:0;background:rgba(10,14,30,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  #velo[hidden]{display:none}
+  #caja{background:#fffdf8;max-width:520px;width:100%;max-height:90vh;overflow:auto;border-radius:10px;padding:24px;border-top:10px solid #f2b632;font-size:1.15rem}
+  #caja h2{font-size:1.6rem}
+  #caja ol{padding-left:24px} #caja li{margin:10px 0}
+  #caja button{width:100%;margin:12px 0 0;font-size:1.2rem}
+  main.ancho{max-width:980px}
+  .dos-col{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:start}
+  .dos-col.una{grid-template-columns:1fr}
+  .dos-col h3{margin-top:14px}
+  .dos-col:not(.una) section:first-child{padding-right:30px}
+  .dos-col:not(.una) section + section{padding-left:30px;border-left:3px solid #c9b98f}
+  @media(max-width:760px){
+    .dos-col{grid-template-columns:1fr}
+    .dos-col:not(.una) section:first-child{padding-right:0;padding-bottom:22px}
+    .dos-col:not(.una) section + section{padding-left:0;border-left:0;border-top:3px solid #c9b98f;padding-top:8px}
+  }
+</style>
+</head>
+<body>
+<header><h1>Amigo invisible</h1></header>
+<main id="app"></main>
+<button id="ayudaBtn" onclick="ayuda()" aria-label="Abrir ayuda">❓ Ayuda</button>
+<div id="velo" hidden><div id="caja" role="dialog" aria-modal="true" aria-labelledby="ayT"></div></div>
+
+<script>
+/* ================== CONFIGURACIÓN (edita solo esta parte) ================== */
+// 5 preguntas: [cómo se la ve el dueño, cómo la ve quien adivina]
+const PREGUNTAS = [
+  ["¿Cuál es tu color favorito?","¿Cuál es su color favorito?"],
+  ["¿Cuál es tu comida favorita?","¿Cuál es su comida favorita?"],
+  ["¿Cuál es tu artista favorito?","¿Cuál es su artista favorito?"],
+  ["¿Cuál es tu película o serie favorita?","¿Cuál es su película o serie favorita?"],
+  ["¿Cuál es tu animal favorito?","¿Cuál es su animal favorito?"]
+];
+// (Nombres en minúsculas y sin tildes)
+// 1) Estas personas no rellenan quiz: TODOS, para consultarlas, deben acertar su fecha de nacimiento.
+const SIN_QUIZ = ["julian","esperanza"];
+// 2) Estas personas, al consultar a CUALQUIERA, responden su fecha de nacimiento en vez del quiz.
+const CONSULTA_FECHA = ["yaya","yayo","julian","esperanza"];
+// 3) Quiz reducido: Yaya y Yayo solo responden estas preguntas (0=color, 1=comida, 2=artista)
+//    y a quien los consulta le basta con acertar "minimo" de ellas.
+const QUIZ_ESPECIAL = {
+  "yaya": {preguntas:[0,1,2], minimo:1},
+  "yayo": {preguntas:[0,1,2], minimo:1}
+};
+// Fechas de nacimiento (día/mes/año)
+const FECHAS = {
+  "yaya":"17/08/1944","yayo":"07/09/1942","maria jose":"01/04/1970","sara":"10/06/1990",
+  "adrian":"20/02/1998","isabel":"24/09/1999","martina":"17/11/2010","guillermo":"06/09/2008",
+  "marcos":"29/04/1990","carlos":"21/01/1975","patricia":"04/03/1974","rocio":"29/11/2007",
+  "natalia":"19/07/2003","jose":"16/09/1962","mariceli":"30/08/1966","julian":"27/12/1966","esperanza":"23/09/1939"
+};
+
+// [nombre (es también el usuario), contraseña inicial]
+const LISTA = [
+  ["Yaya","Luna48"],["Yayo","Roble73"],["María José","Nube92"],["Sara","Fresa61"],
+  ["Adrián","Tigre85"],["Isabel","Menta40"],["Martina","Brisa56"],
+  ["Guillermo","Cobre31"],["Marcos","Monte74"],["Carlos","Kiwi83"],["Patricia","Perla20"],
+  ["Rocío","Nieve69"],["Natalia","Sauce37"],["José","Trigo51"],["Mariceli","Oliva94"],
+  ["Julián","Piano68"],["Esperanza","Lirio15"]
+];
+
+// Lista de regalos de partida (cada persona puede luego añadir o quitar)
+const REGALOS_INICIALES = {
+  "yaya": ["Cremas","Jersey"],
+  "yayo": ["Cortefiel: camisa Otto"],
+  "maria jose": ["Pulsera"],
+  "sara": ["Libro de nutrición","Lápices de acuarela","Funda para el Kindle https://amzn.eu/d/08P9TRt2"],
+  "adrian": ["Vinilo: Estopa","Vinilo: Kseo","Vinilo: La Maqueta"],
+  "isabel": ["Vinilo: Extremoduro","Vinilo: Aitana","Vinilo: Pablo Alborán","Bolso pequeño (Paco Martínez / Chanel)","Maquillaje: rímel","Pijama talla XL","Termo Nespresso (vaso verde)"],
+  "martina": ["Pendientes","Pulsera","Funda de móvil (se va a cambiar el móvil)","Matcha original ceremonial","Termo sin silicona","Maquillaje orgánico"],
+  "guillermo": ["Cosas de fútbol"],
+  "marcos": ["Cosas de montaña","Calcetines graciosos"],
+  "carlos": ["Colonia","Peine","Polo"],
+  "patricia": ["Pendientes","Pulseras","Bufanda","Taza","Abanico","Calcetines de rombos"],
+  "rocio": ["Termo"],
+  "natalia": ["Coche teledirigido","Álbum de ILLIT"],
+  "julian": ["Vinilo de Queen"]
+};
+
+/* ================== AYUDAS (ventanas flotantes) ================== */
+const AYUDAS = {
+  login:["👋 Bienvenido","<ol><li>Escribe <b>tu nombre</b> en el primer cuadro.</li><li>Escribe <b>tu contraseña</b> en el segundo cuadro.</li><li>Pulsa el botón rojo <b>Entrar</b>.</li></ol><p>No importa si escribes con letras grandes o pequeñas.</p>"],
+  clave:["🔑 Tu contraseña nueva","<p>La primera vez tienes que <b>inventarte tu propia contraseña</b>, para que solo tú puedas entrar.</p><ol><li>Escríbela en el primer cuadro.</li><li>Escríbela otra vez en el segundo.</li><li>Pulsa <b>Guardar contraseña</b>.</li></ol><p><b>Apúntala en un papel</b> para no olvidarla. Debe tener al menos 4 letras o números.</p>"],
+  encuesta:["📝 Cuéntanos qué te gusta","<ol><li>Responde las <b>preguntas</b> sobre ti.</li><li>Si te gusta <b>más de una cosa</b>, sepáralas con una coma. Ejemplo: <b>sushi, calabaza</b>.</li><li>Pulsa <b>Guardar respuestas</b>.</li></ol><p>Quien te quiera regalar algo recibirá <b>3 de estas preguntas al azar</b> y tendrá que acertarlas para ver tus ideas de regalo.</p>"],
+  regalos:["🎁 Tus ideas de regalo","<p>Aquí está la lista de cosas que te harían ilusión.</p><ol><li>Si falta algo, escríbelo y pulsa <b>Añadir</b>.</li><li>Si hay algo que no quieres, pulsa <b>Quitar</b>.</li><li>Cuando termines, pulsa <b>Terminar</b>.</li></ol><p>Podrás cambiarla más tarde en <b>Mi perfil</b>.</p>"],
+  lista:["👥 Los participantes","<ol><li>Aquí están todos tus compañeros.</li><li>Pulsa <b>Consultar</b> junto al nombre de la persona que quieras.</li><li>Si pone <b>«Aún no ha rellenado su quiz»</b>, tendrás que esperar a que lo haga.</li><li>Si consultas a Yaya o Yayo y aún no han rellenado su quiz, verás el botón <b>Aún no rellenado</b>: podrás ver sus regalos si te sabes su <b>fecha de nacimiento</b>.</li></ol>"],
+  quiz:["🎯 Demuestra que lo conoces","<ol><li>Te hacemos <b>3 preguntas</b> sobre esa persona.</li><li>Escribe lo que <b>crees</b> que le gusta. Basta con acertar una cosa en cada pregunta.</li><li>Si aciertas las 3, verás las <b>ideas de regalo</b>.</li><li>Para <b>Yaya y Yayo</b> basta con acertar <b>una sola</b> cosa.</li><li>¿No sabes alguna? Pulsa <b>Otras preguntas</b> y te saldrán otras distintas.</li></ol>"],
+  quizCumple:["🎂 Adivina su fecha de nacimiento","<ol><li>Elige el <b>día</b> y el <b>mes</b>.</li><li>Escribe el <b>año</b> con 4 números. Ejemplo: <b>1950</b>.</li><li>Pulsa <b>Comprobar</b>.</li><li>Si aciertas, verás sus <b>ideas de regalo</b>.</li></ol>"],
+  pistas:["🎁 Ideas de regalo","<p>Estas son las cosas que a esta persona le haría ilusión recibir.</p><p><b>¡Es un secreto!</b> No se lo cuentes a nadie.</p>"],
+  perfil:["👤 Tu perfil","<ol><li>Si tienes quiz, arriba puedes <b>cambiar tus respuestas</b> y pulsar <b>Guardar cambios</b>.</li><li>Abajo está tu <b>lista de regalos</b>.</li><li>Para <b>añadir</b> uno: escríbelo y pulsa <b>Añadir</b>.</li><li>Para <b>borrar</b> uno: pulsa <b>Quitar</b> a su lado.</li></ol>"]
+};
+let vistaActual = "login";
+function abrirCaja(html){ document.getElementById("caja").innerHTML = html; document.getElementById("velo").hidden = false; const b=document.querySelector("#caja button"); if(b) b.focus(); }
+function ayuda(k){
+  k = (typeof k === "string") ? k : vistaActual;
+  const a = AYUDAS[k]; if(!a) return;
+  abrirCaja(`<h2 id="ayT">${a[0]}</h2>${a[1]}<button onclick="cerrarAyuda()">Entendido</button>`);
+}
+function cerrarAyuda(){ document.getElementById("velo").hidden = true; }
+document.getElementById("velo").addEventListener("click", e=>{ if(e.target.id==="velo") cerrarAyuda(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") cerrarAyuda(); });
+function cambiarVista(k){   // abre la ayuda sola la primera vez que se visita cada pantalla
+  vistaActual = k;
+  app.classList.toggle("ancho", k==="perfil");
+  try{ if(!localStorage.getItem("ai_visto_"+k)){ localStorage.setItem("ai_visto_"+k,"1"); ayuda(k); } }catch(e){}
+}
+function confirmarSalir(){
+  abrirCaja(`<h2 id="ayT">🚪 ¿Quieres salir?</h2><p>Para volver a entrar tendrás que escribir otra vez tu nombre y tu contraseña.</p>
+    <button onclick="cerrarAyuda();salir()">Sí, salir</button><button class="sec" onclick="cerrarAyuda()">No, quedarme</button>`);
+}
+
+/* ================== ALMACENAMIENTO ==================
+   Con FIREBASE_URL rellena, los datos se guardan en un servidor compartido (Firebase Realtime Database)
+   y todos ven los cambios de los demás. Si se deja vacía, se guardan solo en este navegador (para pruebas). */
+const FIREBASE_URL = "https://amigo-invisible-d4dea-default-rtdb.europe-west1.firebasedatabase.app";   // ← pega aquí la URL de tu base de datos, sin barra final
+const CAMPOS = ["respuestas","regalos","claves","regalosHecho"];
+const DB = {
+  async leer(){
+    let raw;
+    if(FIREBASE_URL){
+      const r = await fetch(FIREBASE_URL + "/amigo.json", {cache:"no-store"});
+      if(!r.ok) throw new Error("red");
+      raw = (await r.json()) || {};
+    }else{
+      try{ raw = JSON.parse(localStorage.getItem("ai_datos_v2")||"{}"); }catch(e){ raw = {}; }
+    }
+    const d = {};
+    for(const k of CAMPOS){ d[k] = {}; for(const [id,v] of Object.entries(raw[k]||{})){ try{ d[k][id] = JSON.parse(v); }catch(e){} } }
+    return d;
+  },
+  // Solo escribe los datos de la persona que ha entrado, para no pisar los de los demás
+  async escribir(d){
+    const cambios = {};
+    for(const k of CAMPOS) if(d[k][yo.id] !== undefined) cambios[`${k}/${yo.id}`] = JSON.stringify(d[k][yo.id]);
+    if(FIREBASE_URL){
+      const r = await fetch(FIREBASE_URL + "/amigo.json", {method:"PATCH", body:JSON.stringify(cambios)});
+      if(!r.ok) throw new Error("red");
+    }else{
+      let raw; try{ raw = JSON.parse(localStorage.getItem("ai_datos_v2")||"{}"); }catch(e){ raw = {}; }
+      for(const [ruta,v] of Object.entries(cambios)){ const [k,id] = ruta.split("/"); (raw[k] = raw[k]||{})[id] = v; }
+      localStorage.setItem("ai_datos_v2", JSON.stringify(raw));
+    }
+  }
+};
+window.addEventListener("unhandledrejection", () => abrirCaja(`<h2 id="ayT">📡 Sin conexión</h2><p>No se ha podido conectar con el servidor. Revisa tu internet e inténtalo otra vez.</p><button onclick="cerrarAyuda()">Entendido</button>`));
+
+/* ================== LÓGICA ================== */
+const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enlazar = s => esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const trozos = s => String(s).split(",").map(norm).filter(Boolean);
+const $ = id => document.getElementById(id);
+const PART = LISTA.map(([nombre,clave]) => ({id:norm(nombre), nombre, clave}));
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const app = $("app");
+let yo = null, sel = null, fechaForzada = null;
+const esCumple = id => SIN_QUIZ.includes(id);               // no rellena quiz propio
+const porFecha = id => SIN_QUIZ.includes(id) || CONSULTA_FECHA.includes(yo.id) || fechaForzada === id;   // se consulta con la fecha
+const quizListo = (d,id) => porFecha(id) || !!d.respuestas[id];   // con fecha no hace falta que el otro haya rellenado su quiz
+const regalosDe = (d,id) => d.regalos[id] || REGALOS_INICIALES[id] || [];
+const aviso = (t,ok) => `<div class="msg ${ok?'ok':''}" role="alert">${t}</div>`;
+const nota = `<p class="sub">Si te gusta más de una cosa, sepáralas con comas. Ejemplo: <b>sushi, calabaza</b>.</p>`;
+
+function barra(min){
+  return `<div class="barra"><span>Hola, ${esc(yo.nombre)}</span>` +
+    (min ? "" : `<button class="sec" onclick="vistaLista()">Participantes</button><button class="sec" onclick="vistaPerfil()">Mi perfil</button>`) +
+    `<button class="sec" onclick="confirmarSalir()">Salir</button></div>`;
+}
+// Campos de texto: lista de [índice, texto de la pregunta]
+const camposTxt = (pre, qs, vals=[]) => qs.map(([i,t])=>
+  `<label for="${pre}${i}">${esc(t)}</label><input id="${pre}${i}" autocomplete="off" value="${esc(vals[i]||"")}">`).join("");
+function selFecha(pre){
+  const dias = `<option value="">Día</option>` + Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+  const mes = `<option value="">Mes</option>` + MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  return `<div class="dos"><select id="${pre}d" aria-label="Día">${dias}</select><select id="${pre}m" aria-label="Mes">${mes}</select><input id="${pre}y" inputmode="numeric" maxlength="4" placeholder="Año" aria-label="Año" style="max-width:120px"></div>`;
+}
+const leerFecha = pre => [$(pre+"d").value, $(pre+"m").value, $(pre+"y").value.trim()];
+const fechaValida = f => f[0] && f[1] && /^\d{4}$/.test(f[2]);
+const fechaDe = id => FECHAS[id].split("/").map(Number).join("-");
+const idxPropios = id => QUIZ_ESPECIAL[id] ? QUIZ_ESPECIAL[id].preguntas : PREGUNTAS.map((_,i)=>i);
+const formPropio = (pre, id, vals=[]) => nota + camposTxt(pre, idxPropios(id).map(i=>[i,PREGUNTAS[i][0]]), vals);
+const leerPropio = (pre, id) => PREGUNTAS.map((_,i)=> idxPropios(id).includes(i) ? $(pre+i).value : "");
+const validoPropio = (r, id) => idxPropios(id).every(i=>trozos(r[i]).length);
+
+function vistaLogin(error){
+  cambiarVista("login");
+  app.innerHTML = `<div class="papel"><h2>Entrar</h2><p class="sub">Escribe tu nombre y tu contraseña.</p>
+    <label for="u">Nombre</label><input id="u" autocomplete="username">
+    <label for="c">Contraseña</label><input id="c" type="password" autocomplete="current-password">
+    <button onclick="entrar()">Entrar</button>${error?aviso(error):""}</div>`;
+  $("c").addEventListener("keydown", e=>{ if(e.key==="Enter") entrar(); });
+}
+async function entrar(){
+  const u = norm($("u").value), c = norm($("c").value), d = await DB.leer();
+  const p = PART.find(x => x.id===u && norm(d.claves[x.id] || x.clave)===c);
+  if(!p) return vistaLogin("El nombre o la contraseña no son correctos. Revísalos e inténtalo otra vez.");
+  yo = p; sessionStorage.setItem("ai_sesion", p.id);
+  rumbo();
+}
+function salir(){ yo=null; sessionStorage.removeItem("ai_sesion"); vistaLogin(); }
+
+// Decide qué paso toca: contraseña propia → quiz → regalos → lista
+async function rumbo(){
+  const d = await DB.leer();
+  if(!d.claves[yo.id]) return vistaClave();
+  if(!esCumple(yo.id) && !d.respuestas[yo.id]) return vistaEncuesta();
+  if(!d.regalosHecho[yo.id]) return vistaRegalosInicio();
+  vistaLista();
+}
+
+function vistaClave(error){
+  cambiarVista("clave");
+  app.innerHTML = barra(true) + `<div class="papel"><h2>Elige tu contraseña</h2>
+    <p class="sub">Inventa una contraseña solo tuya. Apúntala para no olvidarla.</p>
+    <label for="n1">Contraseña nueva</label><input id="n1" type="password" autocomplete="new-password">
+    <label for="n2">Escríbela otra vez</label><input id="n2" type="password" autocomplete="new-password">
+    <button onclick="guardarClave()">Guardar contraseña</button>${error?aviso(error):""}</div>`;
+}
+async function guardarClave(){
+  const a = $("n1").value.trim(), b = $("n2").value.trim();
+  if(a.length < 4) return vistaClave("La contraseña debe tener al menos 4 letras o números.");
+  if(a !== b) return vistaClave("Las dos contraseñas no son iguales. Escríbelas otra vez.");
+  if(norm(a) === norm(yo.clave)) return vistaClave("Tiene que ser distinta a la que te dieron. Inventa una nueva.");
+  const d = await DB.leer(); d.claves[yo.id] = a; await DB.escribir(d);
+  rumbo();
+}
+
+function vistaEncuesta(error){
+  cambiarVista("encuesta");
+  app.innerHTML = barra(true) + `<div class="papel"><h2>Cuéntanos qué te gusta</h2>
+    ${formPropio("r", yo.id)}<button onclick="guardarEncuesta()">Guardar respuestas</button>${error?aviso(error):""}</div>`;
+}
+async function guardarEncuesta(){
+  const r = leerPropio("r", yo.id);
+  if(!validoPropio(r, yo.id)) return vistaEncuesta("Responde todas las preguntas para continuar.");
+  const d = await DB.leer(); d.respuestas[yo.id] = r.map(x=>x.trim()); await DB.escribir(d);
+  rumbo();
+}
+
+// Bloque de regalos (se usa al inicio y en el perfil)
+function bloqueRegalos(d, rg){
+  return (rg.length ? rg.map((r,i)=>`<div class="fila"><span>${enlazar(r)}</span><button class="sec" onclick="quitar(${i})">Quitar</button></div>`).join("")
+    : "<p class='sub'>Tu lista está vacía.</p>") +
+    `<label for="nuevo">Añadir un regalo</label><input id="nuevo" autocomplete="off"><button onclick="anadir()">Añadir</button>`;
+}
+async function vistaRegalosInicio(){
+  cambiarVista("regalos");
+  const d = await DB.leer();
+  app.innerHTML = barra(true) + `<div class="papel"><h2>Tus ideas de regalo</h2>
+    <p class="sub">Ya hemos apuntado algunas ideas. Quita las que no quieras y añade las que falten.</p>
+    ${bloqueRegalos(d, regalosDe(d,yo.id))}<hr><button onclick="terminarRegalos()">Terminar</button></div>`;
+}
+async function terminarRegalos(){ const d = await DB.leer(); d.regalosHecho[yo.id] = true; await DB.escribir(d); vistaLista(); }
+async function anadir(){
+  const v = $("nuevo").value.trim(); if(!v) return;
+  const d = await DB.leer(); d.regalos[yo.id] = [...regalosDe(d,yo.id), v]; await DB.escribir(d);
+  vistaActual==="regalos" ? vistaRegalosInicio() : vistaPerfil();
+}
+async function quitar(i){
+  const d = await DB.leer(), l = [...regalosDe(d,yo.id)]; l.splice(i,1); d.regalos[yo.id] = l; await DB.escribir(d);
+  vistaActual==="regalos" ? vistaRegalosInicio() : vistaPerfil();
+}
+
+async function vistaLista(){
+  fechaForzada = null;
+  cambiarVista("lista");
+  const d = await DB.leer();
+  app.innerHTML = barra() + `<div class="papel"><h2>Participantes</h2><p class="sub">Elige a una persona y demuestra cuánto la conoces.</p>
+    ${PART.filter(p=>p.id!==yo.id).map(p=>`<div class="fila"><div><strong>${esc(p.nombre)}</strong>
+      <div class="estado">${quizListo(d,p.id)?"Quiz listo":"Aún no ha rellenado su quiz"}</div></div>
+      <button onclick="vistaQuiz('${p.id}','',true)">Consultar</button></div>`).join("")}</div>`;
+}
+
+function vistaAunNo(id){
+  const p = PART.find(x=>x.id===id);
+  abrirCaja(`<h2 id="ayT">🤔 Aún no rellenado</h2><p>${esc(p.nombre)} todavía no ha rellenado su quiz.</p>
+    <p>¿Quieres realmente ver sus regalos? Podrás verlos si te sabes su <b>fecha de nacimiento</b>.</p>
+    <button onclick="cerrarAyuda();irFecha('${id}')">Sí, quiero verlos</button><button class="sec" onclick="cerrarAyuda()">No, volver</button>`);
+}
+function irFecha(id){ fechaForzada = id; vistaQuiz(id, "", false); }
+function sortear(){   // 3 preguntas al azar de 5, distintas a las anteriores si se puede
+  let n; do{ n = [0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,3).sort(); }while(sel && n.join()===sel.join());
+  sel = n;
+}
+async function vistaQuiz(id, error, barajar){
+  const d = await DB.leer(), p = PART.find(x=>x.id===id), cu = porFecha(id);
+  if(!quizListo(d,id)){
+    cambiarVista("lista");
+    app.innerHTML = barra() + `<div class="papel"><h2>${esc(p.nombre)}</h2>
+      ${aviso(QUIZ_ESPECIAL[id] ? "Todavía no ha rellenado su quiz." : "Todavía no ha rellenado su quiz, así que no puedes ver su lista. Vuelve más tarde.")}
+      ${QUIZ_ESPECIAL[id] ? `<button onclick="vistaAunNo('${id}')">Aún no rellenado</button>` : ""}
+      <button class="sec" onclick="vistaLista()">Volver</button></div>`;
+    return;
+  }
+  cambiarVista(cu ? "quizCumple" : "quiz");
+  if(!cu){ if(QUIZ_ESPECIAL[id]) sel = [...QUIZ_ESPECIAL[id].preguntas]; else if(barajar || !sel) sortear(); }
+  const cuerpo = cu ? `<label>¿Cuál es su fecha de nacimiento?</label>` + selFecha("q")
+                    : camposTxt("q", sel.map(i=>[i, PREGUNTAS[i][1]]));
+  app.innerHTML = barra() + `<div class="papel"><h2>¿Cuánto conoces a ${esc(p.nombre)}?</h2>
+    <p class="sub">${cu ? "Acierta su fecha de nacimiento (día, mes y año) para ver las pistas." : (QUIZ_ESPECIAL[id] ? "Acierta al menos una cosa en cualquiera de las preguntas para ver las pistas." : "Acierta las 3 preguntas (basta una cosa en cada una) para ver las pistas.")}</p>${cuerpo}
+    <button onclick="comprobar('${id}')">Comprobar</button>
+    ${cu || QUIZ_ESPECIAL[id] ? "" : `<button class="sec" onclick="vistaQuiz('${id}','',true)">Otras preguntas</button>`}
+    <button class="sec" onclick="vistaLista()">Volver</button>${error?aviso(error):""}</div>`;
+}
+async function comprobar(id){
+  const d = await DB.leer(), p = PART.find(x=>x.id===id), cu = porFecha(id);
+  let ok, msg;
+  if(cu){
+    const f = leerFecha("q");
+    if(!fechaValida(f)) return vistaQuiz(id, "Elige el día y el mes, y escribe el año con 4 números.", false);
+    ok = f.map(Number).join("-") === fechaDe(id);
+    msg = "Esa no es la fecha. ¡Inténtalo otra vez!";
+  }else{
+    const n = sel.filter(i => { const buenas = trozos(d.respuestas[id][i]); return trozos($("q"+i).value).some(x=>buenas.includes(x)); }).length;
+    ok = n >= (QUIZ_ESPECIAL[id] ? QUIZ_ESPECIAL[id].minimo : sel.length);
+    msg = QUIZ_ESPECIAL[id] ? "Todavía no has acertado ninguna. ¡Inténtalo otra vez!" : `Has acertado ${n} de 3. Inténtalo otra vez o pulsa «Otras preguntas».`;
+  }
+  if(!ok) return vistaQuiz(id, msg, false);
+  cambiarVista("pistas");
+  const rg = regalosDe(d,id);
+  app.innerHTML = barra() + `<div class="papel"><h2>Ideas de regalo para ${esc(p.nombre)}</h2>${aviso("¡Lo conoces muy bien!",true)}
+    ${rg.length ? rg.map(r=>`<div class="pista">${enlazar(r)}</div>`).join("") : "<p>Todavía no ha añadido ideas de regalo.</p>"}
+    <button class="sec" onclick="vistaLista()">Volver a participantes</button></div>`;
+}
+
+async function vistaPerfil(msg, ok=true){
+  cambiarVista("perfil");
+  const d = await DB.leer();
+  app.innerHTML = barra() + `<div class="papel"><h2>Mi perfil</h2>
+    <div class="dos-col ${esCumple(yo.id) ? "una" : ""}">
+    ${esCumple(yo.id) ? "" : `<section><h3>Mis respuestas del quiz</h3>${formPropio("p", yo.id, d.respuestas[yo.id]||[])}
+    <button onclick="guardarPerfil()">Guardar cambios</button>${msg?aviso(msg,ok):""}</section>`}
+    <section><h3>Mi lista de regalos</h3>${bloqueRegalos(d, regalosDe(d,yo.id))}</section></div></div>
+    <button class="sec" style="background:var(--papel);margin-top:0" onclick="vistaLista()">Volver a los participantes</button>`;
+}
+async function guardarPerfil(){
+  const r = leerPropio("p", yo.id);
+  if(!validoPropio(r, yo.id)) return vistaPerfil("Responde todas las preguntas.", false);
+  const d = await DB.leer(); d.respuestas[yo.id] = r.map(x=>x.trim()); await DB.escribir(d);
+  vistaPerfil("Cambios guardados.");
+}
+
+(function(){
+  const p = PART.find(x=>x.id===sessionStorage.getItem("ai_sesion"));
+  if(p){ yo = p; rumbo(); } else vistaLogin();
+})();
+</script>
+</body>
+</html>
