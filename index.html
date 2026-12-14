@@ -309,6 +309,7 @@ async function vistaRegalosInicio(){
   const d = await DB.leer();
   app.innerHTML = barra(true) + `<div class="papel"><h2>Tus ideas de regalo</h2>
     <p class="sub">Ya hemos apuntado algunas ideas. Quita las que no quieras y añade las que falten.</p>
+    <p class="sub"><b>No te preocupes:</b> podrás modificar esta lista más tarde en el apartado <b>Mi perfil</b>.</p>
     ${bloqueRegalos(d, regalosDe(d,yo.id))}<hr><button onclick="terminarRegalos()">Terminar</button></div>`;
 }
 async function terminarRegalos(){ const d = await DB.leer(); d.regalosHecho[yo.id] = true; await DB.escribir(d); vistaLista(); }
