@@ -76,7 +76,9 @@ const PREGUNTAS = [
 // 1) Estas personas no rellenan quiz: TODOS, para consultarlas, deben acertar su fecha de nacimiento.
 const SIN_QUIZ = ["julian","esperanza"];
 // 2) Estas personas, al consultar a CUALQUIERA, responden su fecha de nacimiento en vez del quiz.
-const CONSULTA_FECHA = ["yaya","yayo","julian","esperanza"];
+const CONSULTA_FECHA = ["yaya","yayo"];
+// 0) Estas personas ven los regalos de cualquiera directamente, sin responder nada.
+const ACCESO_LIBRE = ["julian","esperanza"];
 // 3) Quiz reducido: Yaya y Yayo solo responden estas preguntas (0=color, 1=comida, 2=artista)
 //    y a quien los consulta le basta con acertar "minimo" de ellas.
 const QUIZ_ESPECIAL = {
@@ -213,7 +215,7 @@ const app = $("app");
 let yo = null, sel = null, fechaForzada = null, editando = null, desesperado = null, consultaActual = null;
 const esCumple = id => SIN_QUIZ.includes(id);               // no rellena quiz propio
 const porFecha = id => SIN_QUIZ.includes(id) || CONSULTA_FECHA.includes(yo.id) || fechaForzada === id;   // se consulta con la fecha
-const quizListo = (d,id) => porFecha(id) || !!d.respuestas[id];   // con fecha no hace falta que el otro haya rellenado su quiz
+const quizListo = (d,id) => ACCESO_LIBRE.includes(yo.id) || porFecha(id) || !!d.respuestas[id];   // con fecha no hace falta que el otro haya rellenado su quiz
 const regalosDe = (d,id) => d.regalos[id] || REGALOS_INICIALES[id] || [];
 const aviso = (t,ok) => `<div class="msg ${ok?'ok':''}" role="alert">${t}</div>`;
 const nota = `<p class="sub">Si te gusta más de una cosa, sepáralas con comas. Ejemplo: <b>sushi, calabaza</b>.</p>`;
@@ -398,6 +400,7 @@ function sortear(){   // 3 preguntas al azar de 5, distintas a las anteriores si
 }
 async function vistaQuiz(id, error, barajar){
   const d = await DB.leer(), p = PART.find(x=>x.id===id), cu = porFecha(id);
+  if(ACCESO_LIBRE.includes(yo.id)) return mostrarPistas(id, d, false);   // sin preguntas
   if(!quizListo(d,id)){
     cambiarVista("lista");
     app.innerHTML = barra() + `<div class="papel"><h2>${esc(p.nombre)}</h2>
@@ -437,9 +440,12 @@ async function comprobar(id){
     }
     return vistaQuiz(id, msg, false);
   }
+  mostrarPistas(id, d, true);
+}
+function mostrarPistas(id, d, celebrar){
+  const p = PART.find(x=>x.id===id), rg = regalosDe(d,id);
   cambiarVista("pistas");
-  const rg = regalosDe(d,id);
-  app.innerHTML = barra() + `<div class="papel"><h2>Ideas de regalo para ${esc(p.nombre)}</h2>${aviso("¡Lo conoces muy bien!",true)}
+  app.innerHTML = barra() + `<div class="papel"><h2>Ideas de regalo para ${esc(p.nombre)}</h2>${celebrar ? aviso("¡Lo conoces muy bien!",true) : ""}
     ${rg.length ? rg.map(r=>`<div class="pista">${enlazar(r)}</div>`).join("") : "<p>Todavía no ha añadido ideas de regalo.</p>"}
     <button class="sec" onclick="vistaLista()">Volver a participantes</button></div>`;
 }
