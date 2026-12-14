@@ -91,14 +91,11 @@ const FECHAS = {
   "natalia":"19/07/2003","jose":"16/09/1962","mariceli":"30/08/1966","julian":"27/12/1966","esperanza":"23/09/1939"
 };
 
-// [nombre (es también el usuario), contraseña inicial]
-const LISTA = [
-  ["Yaya","Luna48"],["Yayo","Roble73"],["María José","Nube92"],["Sara","Fresa61"],
-  ["Adrián","Tigre85"],["Isabel","Menta40"],["Martina","Brisa56"],
-  ["Guillermo","Cobre31"],["Marcos","Monte74"],["Carlos","Kiwi83"],["Patricia","Perla20"],
-  ["Rocío","Nieve69"],["Natalia","Sauce37"],["José","Trigo51"],["Mariceli","Oliva94"],
-  ["Julián","Piano68"],["Esperanza","Lirio15"]
-];
+// Perfil de administrador: puede ver y cambiar los datos de todos
+const ADMIN = {usuario:"Oh Haewon", clave:"Sullbae", nombre:"Oh Haewon"};
+
+// Participantes: el nombre es el usuario y la contraseña inicial es el nombre + 2026 (ej.: Natalia2026)
+const LISTA = ["Yaya","Yayo","María José","Sara","Adrián","Isabel","Martina","Guillermo","Marcos","Carlos","Patricia","Rocío","Natalia","José","Mariceli","Julián","Esperanza"];
 
 // Lista de regalos de partida (cada persona puede luego añadir o quitar)
 const REGALOS_INICIALES = {
@@ -123,12 +120,14 @@ const AYUDAS = {
   login:["👋 Bienvenido","<ol><li>Escribe <b>tu nombre</b> en el primer cuadro.</li><li>Escribe <b>tu contraseña</b> en el segundo cuadro.</li><li>Pulsa el botón rojo <b>Entrar</b>.</li></ol><p>No importa si escribes con letras grandes o pequeñas.</p>"],
   clave:["🔑 Tu contraseña nueva","<p>La primera vez tienes que <b>inventarte tu propia contraseña</b>, para que solo tú puedas entrar.</p><ol><li>Escríbela en el primer cuadro.</li><li>Escríbela otra vez en el segundo.</li><li>Pulsa <b>Guardar contraseña</b>.</li></ol><p><b>Apúntala en un papel</b> para no olvidarla. Debe tener al menos 4 letras o números.</p>"],
   encuesta:["📝 Cuéntanos qué te gusta","<ol><li>Responde las <b>preguntas</b> sobre ti.</li><li>Si te gusta <b>más de una cosa</b>, sepáralas con una coma. Ejemplo: <b>sushi, calabaza</b>.</li><li>Pulsa <b>Guardar respuestas</b>.</li></ol><p>Quien te quiera regalar algo recibirá <b>3 de estas preguntas al azar</b> y tendrá que acertarlas para ver tus ideas de regalo.</p>"],
-  regalos:["🎁 Tus ideas de regalo","<p>Aquí está la lista de cosas que te harían ilusión.</p><ol><li>Si falta algo, escríbelo y pulsa <b>Añadir</b>.</li><li>Si hay algo que no quieres, pulsa <b>Quitar</b>.</li><li>Cuando termines, pulsa <b>Terminar</b>.</li></ol><p>Podrás cambiarla más tarde en <b>Mi perfil</b>.</p>"],
+  regalos:["🎁 Tus ideas de regalo","<p>Aquí está la lista de cosas que te harían ilusión.</p><ol><li>Si falta algo, escríbelo y pulsa <b>Añadir</b>. Si son varios, sepáralos con comas.</li><li>Si hay algo que no quieres, pulsa <b>Quitar</b>.</li><li>Cuando termines, pulsa <b>Terminar</b>.</li></ol><p>Podrás cambiarla más tarde en <b>Mi perfil</b>.</p>"],
   lista:["👥 Los participantes","<ol><li>Aquí están todos tus compañeros.</li><li>Pulsa <b>Consultar</b> junto al nombre de la persona que quieras.</li><li>Si pone <b>«Aún no ha rellenado su quiz»</b>, tendrás que esperar a que lo haga.</li><li>Si consultas a Yaya o Yayo y aún no han rellenado su quiz, verás el botón <b>Aún no rellenado</b>: podrás ver sus regalos si te sabes su <b>fecha de nacimiento</b>.</li></ol>"],
-  quiz:["🎯 Demuestra que lo conoces","<ol><li>Te hacemos <b>3 preguntas</b> sobre esa persona.</li><li>Escribe lo que <b>crees</b> que le gusta. Basta con acertar una cosa en cada pregunta.</li><li>Si aciertas las 3, verás las <b>ideas de regalo</b>.</li><li>Para <b>Yaya y Yayo</b> basta con acertar <b>una sola</b> cosa.</li><li>¿No sabes alguna? Pulsa <b>Otras preguntas</b> y te saldrán otras distintas.</li></ol>"],
+  quiz:["🎯 Demuestra que lo conoces","<ol><li>Te hacemos <b>3 preguntas</b> sobre esa persona.</li><li>Escribe lo que <b>crees</b> que le gusta. Basta con acertar una cosa en cada pregunta.</li><li>Si aciertas las 3, verás las <b>ideas de regalo</b>.</li><li>Para <b>Yaya y Yayo</b> basta con acertar <b>una sola</b> cosa.</li><li>¿No sabes alguna? Pulsa <b>Otras preguntas</b> y te saldrán otras distintas.</li><li>Si fallas muchas veces, aparecerá el botón <b>Estoy desesperado</b>.</li></ol>"],
   quizCumple:["🎂 Adivina su fecha de nacimiento","<ol><li>Elige el <b>día</b> y el <b>mes</b>.</li><li>Escribe el <b>año</b> con 4 números. Ejemplo: <b>1950</b>.</li><li>Pulsa <b>Comprobar</b>.</li><li>Si aciertas, verás sus <b>ideas de regalo</b>.</li></ol>"],
   pistas:["🎁 Ideas de regalo","<p>Estas son las cosas que a esta persona le haría ilusión recibir.</p><p><b>¡Es un secreto!</b> No se lo cuentes a nadie.</p>"],
-  perfil:["👤 Tu perfil","<ol><li>Si tienes quiz, arriba puedes <b>cambiar tus respuestas</b> y pulsar <b>Guardar cambios</b>.</li><li>Abajo está tu <b>lista de regalos</b>.</li><li>Para <b>añadir</b> uno: escríbelo y pulsa <b>Añadir</b>.</li><li>Para <b>borrar</b> uno: pulsa <b>Quitar</b> a su lado.</li></ol>"]
+  admin:["🛠️ Administrador","<ol><li>Elige a una persona y pulsa <b>Editar</b>.</li><li>Podrás cambiar su <b>contraseña</b>, sus <b>respuestas</b> y su <b>lista de regalos</b>.</li><li>Todos verán los cambios.</li></ol>"],
+  adminEdit:["🛠️ Editar a una persona","<ol><li><b>Contraseña:</b> escribe una nueva o vuelve a la inicial.</li><li><b>Respuestas:</b> cámbialas y pulsa <b>Guardar respuestas</b>, o bórralas para que las rellene otra vez.</li><li><b>Regalos:</b> quita o añade. Puedes escribir varios separados por comas.</li></ol>"],
+  perfil:["👤 Tu perfil","<ol><li>Si tienes quiz, arriba puedes <b>cambiar tus respuestas</b> y pulsar <b>Guardar cambios</b>.</li><li>Abajo está tu <b>lista de regalos</b>.</li><li>Para <b>añadir</b>: escríbelo y pulsa <b>Añadir</b>. Si son varios, sepáralos con comas.</li><li>Para <b>borrar</b> uno: pulsa <b>Quitar</b> a su lado.</li></ol>"]
 };
 let vistaActual = "login";
 function abrirCaja(html){ document.getElementById("caja").innerHTML = html; document.getElementById("velo").hidden = false; const b=document.querySelector("#caja button"); if(b) b.focus(); }
@@ -154,7 +153,7 @@ function confirmarSalir(){
    Con FIREBASE_URL rellena, los datos se guardan en un servidor compartido (Firebase Realtime Database)
    y todos ven los cambios de los demás. Si se deja vacía, se guardan solo en este navegador (para pruebas). */
 const FIREBASE_URL = "https://amigo-invisible-d4dea-default-rtdb.europe-west1.firebasedatabase.app";   // ← pega aquí la URL de tu base de datos, sin barra final
-const CAMPOS = ["respuestas","regalos","claves","regalosHecho"];
+const CAMPOS = ["respuestas","regalos","claves","regalosHecho","intentos"];
 const DB = {
   async leer(){
     let raw;
@@ -169,16 +168,22 @@ const DB = {
     for(const k of CAMPOS){ d[k] = {}; for(const [id,v] of Object.entries(raw[k]||{})){ try{ d[k][id] = JSON.parse(v); }catch(e){} } }
     return d;
   },
-  // Solo escribe los datos de la persona que ha entrado, para no pisar los de los demás
-  async escribir(d){
+  // Escribe solo los datos de una persona (por defecto, la que ha entrado) para no pisar los de los demás
+  async escribir(d, id = yo.id, borrar = []){
     const cambios = {};
-    for(const k of CAMPOS) if(d[k][yo.id] !== undefined) cambios[`${k}/${yo.id}`] = JSON.stringify(d[k][yo.id]);
+    for(const k of CAMPOS){
+      if(borrar.includes(k)) cambios[`${k}/${id}`] = null;
+      else if(d[k][id] !== undefined) cambios[`${k}/${id}`] = JSON.stringify(d[k][id]);
+    }
     if(FIREBASE_URL){
       const r = await fetch(FIREBASE_URL + "/amigo.json", {method:"PATCH", body:JSON.stringify(cambios)});
       if(!r.ok) throw new Error("red");
     }else{
       let raw; try{ raw = JSON.parse(localStorage.getItem("ai_datos_v2")||"{}"); }catch(e){ raw = {}; }
-      for(const [ruta,v] of Object.entries(cambios)){ const [k,id] = ruta.split("/"); (raw[k] = raw[k]||{})[id] = v; }
+      for(const [ruta,v] of Object.entries(cambios)){
+        const [k,i] = ruta.split("/"); raw[k] = raw[k]||{};
+        if(v === null) delete raw[k][i]; else raw[k][i] = v;
+      }
       localStorage.setItem("ai_datos_v2", JSON.stringify(raw));
     }
   }
@@ -189,12 +194,13 @@ window.addEventListener("unhandledrejection", () => abrirCaja(`<h2 id="ayT">📡
 const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enlazar = s => esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
-const trozos = s => String(s).split(",").map(norm).filter(Boolean);
+// Para comparar respuestas: sin mayúsculas, sin tildes y sin artículos ("la pasta" = "pasta")
+const trozos = s => String(s).split(",").map(x=>norm(x).replace(/^((el|la|los|las|un|una|unos|unas)\s+)+/,"")).filter(Boolean);
 const $ = id => document.getElementById(id);
-const PART = LISTA.map(([nombre,clave]) => ({id:norm(nombre), nombre, clave}));
+const PART = LISTA.map(nombre => ({id:norm(nombre), nombre, clave:nombre+"2026"}));
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const app = $("app");
-let yo = null, sel = null, fechaForzada = null;
+let yo = null, sel = null, fechaForzada = null, editando = null, desesperado = null;
 const esCumple = id => SIN_QUIZ.includes(id);               // no rellena quiz propio
 const porFecha = id => SIN_QUIZ.includes(id) || CONSULTA_FECHA.includes(yo.id) || fechaForzada === id;   // se consulta con la fecha
 const quizListo = (d,id) => porFecha(id) || !!d.respuestas[id];   // con fecha no hace falta que el otro haya rellenado su quiz
@@ -203,6 +209,7 @@ const aviso = (t,ok) => `<div class="msg ${ok?'ok':''}" role="alert">${t}</div>`
 const nota = `<p class="sub">Si te gusta más de una cosa, sepáralas con comas. Ejemplo: <b>sushi, calabaza</b>.</p>`;
 
 function barra(min){
+  if(yo.admin) return `<div class="barra"><span>Administrador: ${esc(yo.nombre)}</span><button class="sec" onclick="vistaAdmin()">Lista</button><button class="sec" onclick="confirmarSalir()">Salir</button></div>`;
   return `<div class="barra"><span>Hola, ${esc(yo.nombre)}</span>` +
     (min ? "" : `<button class="sec" onclick="vistaLista()">Participantes</button><button class="sec" onclick="vistaPerfil()">Mi perfil</button>`) +
     `<button class="sec" onclick="confirmarSalir()">Salir</button></div>`;
@@ -233,6 +240,9 @@ function vistaLogin(error){
 }
 async function entrar(){
   const u = norm($("u").value), c = norm($("c").value), d = await DB.leer();
+  if(u === norm(ADMIN.usuario) && c === norm(ADMIN.clave)){
+    yo = {id:"admin", nombre:ADMIN.nombre, admin:true}; sessionStorage.setItem("ai_sesion","admin"); return vistaAdmin();
+  }
   const p = PART.find(x => x.id===u && norm(d.claves[x.id] || x.clave)===c);
   if(!p) return vistaLogin("El nombre o la contraseña no son correctos. Revísalos e inténtalo otra vez.");
   yo = p; sessionStorage.setItem("ai_sesion", p.id);
@@ -282,7 +292,7 @@ async function guardarEncuesta(){
 function bloqueRegalos(d, rg){
   return (rg.length ? rg.map((r,i)=>`<div class="fila"><span>${enlazar(r)}</span><button class="sec" onclick="quitar(${i})">Quitar</button></div>`).join("")
     : "<p class='sub'>Tu lista está vacía.</p>") +
-    `<label for="nuevo">Añadir un regalo</label><input id="nuevo" autocomplete="off"><button onclick="anadir()">Añadir</button>`;
+    `<label for="nuevo">Añadir regalos (si son varios, sepáralos con comas)</label><input id="nuevo" autocomplete="off"><button onclick="anadir()">Añadir</button>`;
 }
 async function vistaRegalosInicio(){
   cambiarVista("regalos");
@@ -292,18 +302,65 @@ async function vistaRegalosInicio(){
     ${bloqueRegalos(d, regalosDe(d,yo.id))}<hr><button onclick="terminarRegalos()">Terminar</button></div>`;
 }
 async function terminarRegalos(){ const d = await DB.leer(); d.regalosHecho[yo.id] = true; await DB.escribir(d); vistaLista(); }
+function refrescarRegalos(){
+  if(editando) vistaAdminEdit(editando);
+  else if(vistaActual==="regalos") vistaRegalosInicio();
+  else vistaPerfil();
+}
 async function anadir(){
-  const v = $("nuevo").value.trim(); if(!v) return;
-  const d = await DB.leer(); d.regalos[yo.id] = [...regalosDe(d,yo.id), v]; await DB.escribir(d);
-  vistaActual==="regalos" ? vistaRegalosInicio() : vistaPerfil();
+  const nuevos = $("nuevo").value.split(",").map(x=>x.trim()).filter(Boolean);
+  if(!nuevos.length) return;
+  const id = editando || yo.id, d = await DB.leer();
+  d.regalos[id] = [...regalosDe(d,id), ...nuevos]; await DB.escribir(d, id); refrescarRegalos();
 }
 async function quitar(i){
-  const d = await DB.leer(), l = [...regalosDe(d,yo.id)]; l.splice(i,1); d.regalos[yo.id] = l; await DB.escribir(d);
-  vistaActual==="regalos" ? vistaRegalosInicio() : vistaPerfil();
+  const id = editando || yo.id, d = await DB.leer(), l = [...regalosDe(d,id)];
+  l.splice(i,1); d.regalos[id] = l; await DB.escribir(d, id); refrescarRegalos();
+}
+
+/* ---------- Administrador ---------- */
+async function vistaAdmin(){
+  editando = null; cambiarVista("admin");
+  const d = await DB.leer();
+  app.innerHTML = barra() + `<div class="papel"><h2>Administrador</h2><p class="sub">Elige a una persona para ver o cambiar sus datos.</p>
+    ${PART.map(p=>`<div class="fila"><div><strong>${esc(p.nombre)}</strong>
+      <div class="estado">${d.claves[p.id] ? "Contraseña propia" : "Contraseña inicial"} · ${esCumple(p.id) ? "Sin quiz (fecha)" : (d.respuestas[p.id] ? "Quiz rellenado" : "Quiz sin rellenar")}</div></div>
+      <button onclick="vistaAdminEdit('${p.id}')">Editar</button></div>`).join("")}</div>`;
+}
+async function vistaAdminEdit(id, msg, ok=true){
+  editando = id; cambiarVista("adminEdit");
+  const d = await DB.leer(), p = PART.find(x=>x.id===id);
+  app.innerHTML = barra() + `<div class="papel"><h2>${esc(p.nombre)}</h2>${msg?aviso(msg,ok):""}
+    <h3>Contraseña</h3><p class="sub">Ahora: <b>${esc(d.claves[id] || p.clave)}</b> ${d.claves[id] ? "(elegida por la persona)" : "(inicial)"}</p>
+    <label for="nc">Nueva contraseña</label><input id="nc" autocomplete="off">
+    <button onclick="adminClave('${id}')">Guardar contraseña</button><button class="sec" onclick="adminResetClave('${id}')">Volver a la inicial</button>
+    ${esCumple(id) ? `<h3>Quiz</h3><p class="sub">No tiene quiz: se consulta con su fecha de nacimiento.</p>`
+      : `<h3>Respuestas del quiz</h3>${formPropio("a", id, d.respuestas[id]||[])}
+    <button onclick="adminResp('${id}')">Guardar respuestas</button><button class="sec" onclick="adminBorrarResp('${id}')">Borrar respuestas</button>`}
+    <h3>Lista de regalos</h3>${bloqueRegalos(d, regalosDe(d,id))}</div>
+    <button class="sec" style="background:var(--papel);margin-top:0" onclick="vistaAdmin()">Volver a la lista</button>`;
+}
+async function adminClave(id){
+  const a = $("nc").value.trim();
+  if(a.length < 4) return vistaAdminEdit(id, "La contraseña debe tener al menos 4 letras o números.", false);
+  const d = await DB.leer(); d.claves[id] = a; await DB.escribir(d, id); vistaAdminEdit(id, "Contraseña guardada.");
+}
+async function adminResetClave(id){
+  const d = await DB.leer(); delete d.claves[id]; await DB.escribir(d, id, ["claves"]);
+  vistaAdminEdit(id, "Contraseña restablecida a la inicial. La persona deberá elegir una nueva al entrar.");
+}
+async function adminResp(id){
+  const r = leerPropio("a", id);
+  if(!validoPropio(r, id)) return vistaAdminEdit(id, "Responde todas las preguntas.", false);
+  const d = await DB.leer(); d.respuestas[id] = r.map(x=>x.trim()); await DB.escribir(d, id); vistaAdminEdit(id, "Respuestas guardadas.");
+}
+async function adminBorrarResp(id){
+  const d = await DB.leer(); delete d.respuestas[id]; await DB.escribir(d, id, ["respuestas"]);
+  vistaAdminEdit(id, "Respuestas borradas. La persona tendrá que rellenarlas otra vez.");
 }
 
 async function vistaLista(){
-  fechaForzada = null;
+  fechaForzada = null; desesperado = null;
   cambiarVista("lista");
   const d = await DB.leer();
   app.innerHTML = barra() + `<div class="papel"><h2>Participantes</h2><p class="sub">Elige a una persona y demuestra cuánto la conoces.</p>
@@ -319,6 +376,11 @@ function vistaAunNo(id){
     <button onclick="cerrarAyuda();irFecha('${id}')">Sí, quiero verlos</button><button class="sec" onclick="cerrarAyuda()">No, volver</button>`);
 }
 function irFecha(id){ fechaForzada = id; vistaQuiz(id, "", false); }
+function preguntarDesesperado(id){
+  abrirCaja(`<h2 id="ayT">😰 ¿Estás desesperado?</h2><p>Has fallado muchas veces. Si dices que sí, solo tendrás que acertar <b>una</b> pregunta para ver los regalos.</p>
+    <button onclick="cerrarAyuda();activarDesesperado('${id}')">Sí, estoy desesperado</button><button class="sec" onclick="cerrarAyuda()">No, sigo intentándolo</button>`);
+}
+function activarDesesperado(id){ desesperado = id; vistaQuiz(id, "", false); }
 function sortear(){   // 3 preguntas al azar de 5, distintas a las anteriores si se puede
   let n; do{ n = [0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,3).sort(); }while(sel && n.join()===sel.join());
   sel = n;
@@ -338,9 +400,10 @@ async function vistaQuiz(id, error, barajar){
   const cuerpo = cu ? `<label>¿Cuál es su fecha de nacimiento?</label>` + selFecha("q")
                     : camposTxt("q", sel.map(i=>[i, PREGUNTAS[i][1]]));
   app.innerHTML = barra() + `<div class="papel"><h2>¿Cuánto conoces a ${esc(p.nombre)}?</h2>
-    <p class="sub">${cu ? "Acierta su fecha de nacimiento (día, mes y año) para ver las pistas." : (QUIZ_ESPECIAL[id] ? "Acierta al menos una cosa en cualquiera de las preguntas para ver las pistas." : "Acierta las 3 preguntas (basta una cosa en cada una) para ver las pistas.")}</p>${cuerpo}
+    <p class="sub">${cu ? "Acierta su fecha de nacimiento (día, mes y año) para ver las pistas." : (QUIZ_ESPECIAL[id] ? "Acierta al menos una cosa en cualquiera de las preguntas para ver las pistas." : (desesperado===id ? "Modo desesperado: acierta al menos una cosa en cualquiera de las preguntas para ver las pistas." : "Acierta las 3 preguntas (basta una cosa en cada una) para ver las pistas."))}</p>${cuerpo}
     <button onclick="comprobar('${id}')">Comprobar</button>
     ${cu || QUIZ_ESPECIAL[id] ? "" : `<button class="sec" onclick="vistaQuiz('${id}','',true)">Otras preguntas</button>`}
+    ${!cu && !QUIZ_ESPECIAL[id] && desesperado!==id && ((d.intentos[yo.id]||{})[id]||0) >= 10 ? `<button class="sec" onclick="preguntarDesesperado('${id}')">Estoy desesperado</button>` : ""}
     <button class="sec" onclick="vistaLista()">Volver</button>${error?aviso(error):""}</div>`;
 }
 async function comprobar(id){
@@ -353,10 +416,15 @@ async function comprobar(id){
     msg = "Esa no es la fecha. ¡Inténtalo otra vez!";
   }else{
     const n = sel.filter(i => { const buenas = trozos(d.respuestas[id][i]); return trozos($("q"+i).value).some(x=>buenas.includes(x)); }).length;
-    ok = n >= (QUIZ_ESPECIAL[id] ? QUIZ_ESPECIAL[id].minimo : sel.length);
-    msg = QUIZ_ESPECIAL[id] ? "Todavía no has acertado ninguna. ¡Inténtalo otra vez!" : `Has acertado ${n} de 3. Inténtalo otra vez o pulsa «Otras preguntas».`;
+    ok = n >= (QUIZ_ESPECIAL[id] ? QUIZ_ESPECIAL[id].minimo : (desesperado===id ? 1 : sel.length));
+    msg = QUIZ_ESPECIAL[id] || desesperado===id ? "Todavía no has acertado ninguna. ¡Inténtalo otra vez!" : `Has acertado ${n} de 3. Inténtalo otra vez o pulsa «Otras preguntas».`;
   }
-  if(!ok) return vistaQuiz(id, msg, false);
+  if(!ok){
+    if(!cu && !QUIZ_ESPECIAL[id]){   // cuenta los fallos para el modo desesperado
+      const mi = d.intentos[yo.id] = d.intentos[yo.id] || {}; mi[id] = (mi[id]||0) + 1; await DB.escribir(d);
+    }
+    return vistaQuiz(id, msg, false);
+  }
   cambiarVista("pistas");
   const rg = regalosDe(d,id);
   app.innerHTML = barra() + `<div class="papel"><h2>Ideas de regalo para ${esc(p.nombre)}</h2>${aviso("¡Lo conoces muy bien!",true)}
@@ -382,7 +450,9 @@ async function guardarPerfil(){
 }
 
 (function(){
-  const p = PART.find(x=>x.id===sessionStorage.getItem("ai_sesion"));
+  const ses = sessionStorage.getItem("ai_sesion");
+  if(ses === "admin"){ yo = {id:"admin", nombre:ADMIN.nombre, admin:true}; vistaAdmin(); return; }
+  const p = PART.find(x=>x.id===ses);
   if(p){ yo = p; rumbo(); } else vistaLogin();
 })();
 </script>
