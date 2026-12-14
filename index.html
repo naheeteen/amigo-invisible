@@ -139,7 +139,17 @@ function ayuda(k){
 function cerrarAyuda(){ document.getElementById("velo").hidden = true; }
 document.getElementById("velo").addEventListener("click", e=>{ if(e.target.id==="velo") cerrarAyuda(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") cerrarAyuda(); });
+// Al salir de la consulta de una persona, si se había llegado a 10 fallos, el contador vuelve a 0
+function cerrarConsulta(){
+  const id = consultaActual; consultaActual = null;
+  if(id && yo && !yo.admin) reiniciarIntentos(id, yo.id);
+}
+async function reiniciarIntentos(id, viewer){
+  const d = await DB.leer(), mi = d.intentos[viewer];
+  if(mi && mi[id] >= 10){ mi[id] = 0; await DB.escribir(d, viewer); }
+}
 function cambiarVista(k){   // abre la ayuda sola la primera vez que se visita cada pantalla
+  if(consultaActual && k !== "quiz" && k !== "pistas") cerrarConsulta();
   vistaActual = k;
   app.classList.toggle("ancho", k==="perfil");
   try{ if(!localStorage.getItem("ai_visto_"+k)){ localStorage.setItem("ai_visto_"+k,"1"); ayuda(k); } }catch(e){}
@@ -200,7 +210,7 @@ const $ = id => document.getElementById(id);
 const PART = LISTA.map(nombre => ({id:norm(nombre), nombre, clave:nombre+"2026"}));
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const app = $("app");
-let yo = null, sel = null, fechaForzada = null, editando = null, desesperado = null;
+let yo = null, sel = null, fechaForzada = null, editando = null, desesperado = null, consultaActual = null;
 const esCumple = id => SIN_QUIZ.includes(id);               // no rellena quiz propio
 const porFecha = id => SIN_QUIZ.includes(id) || CONSULTA_FECHA.includes(yo.id) || fechaForzada === id;   // se consulta con la fecha
 const quizListo = (d,id) => porFecha(id) || !!d.respuestas[id];   // con fecha no hace falta que el otro haya rellenado su quiz
@@ -248,7 +258,7 @@ async function entrar(){
   yo = p; sessionStorage.setItem("ai_sesion", p.id);
   rumbo();
 }
-function salir(){ yo=null; sessionStorage.removeItem("ai_sesion"); vistaLogin(); }
+function salir(){ cerrarConsulta(); yo=null; sessionStorage.removeItem("ai_sesion"); vistaLogin(); }
 
 // Decide qué paso toca: contraseña propia → quiz → regalos → lista
 async function rumbo(){
@@ -396,6 +406,7 @@ async function vistaQuiz(id, error, barajar){
     return;
   }
   cambiarVista(cu ? "quizCumple" : "quiz");
+  consultaActual = (!cu && !QUIZ_ESPECIAL[id]) ? id : null;
   if(!cu){ if(QUIZ_ESPECIAL[id]) sel = [...QUIZ_ESPECIAL[id].preguntas]; else if(barajar || !sel) sortear(); }
   const cuerpo = cu ? `<label>¿Cuál es su fecha de nacimiento?</label>` + selFecha("q")
                     : camposTxt("q", sel.map(i=>[i, PREGUNTAS[i][1]]));
